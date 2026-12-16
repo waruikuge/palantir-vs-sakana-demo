@@ -5,7 +5,7 @@ export const DEFAULT_AI_MODEL_ID = "gemini-3.5-flash-lite";
 export type AiProviderId = "gemini" | "sarashina" | "openai-compatible";
 
 export const SARASHINA_DEFAULT_BASE_URL = "https://api.sarashina.ai/v1";
-export const SARASHINA_DEFAULT_MODEL_ID = "sarashina3.2-mini-thinking";
+export const SARASHINA_DEFAULT_MODEL_ID = "sarashina3-nano";
 
 export interface AiRuntimeConfig {
   provider: AiProviderId;

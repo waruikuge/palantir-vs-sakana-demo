@@ -76,7 +76,7 @@ export function ComparisonDemoApp() {
     sarashina: ProviderInfo;
   }>({
     gemini: { configured: false, model: "gemini-3.5-flash-lite" },
-    sarashina: { configured: false, model: "sarashina3.2-mini-thinking" },
+    sarashina: { configured: false, model: "sarashina3-nano" },
   });
   const [aiStatus, setAiStatus] = useState<string>("待機中（モック）");
   const [pinging, setPinging] = useState<boolean>(false);
