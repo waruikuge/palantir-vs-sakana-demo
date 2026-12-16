@@ -12,13 +12,25 @@ import {
   getConfiguredDemoPassword,
   verifyDemoAuthToken,
 } from "@/lib/demoAuth";
-import { generateAiText, getAiRuntimeConfig } from "@/lib/aiProvider";
+import {
+  generateAiText,
+  getAiRuntimeConfig,
+  type AiProviderId,
+} from "@/lib/aiProvider";
 
 interface RequestPayload {
   action?: "ping" | "extract_email" | "analyze_change" | "finance_advisor";
+  provider?: AiProviderId;
   emailText?: string;
   scenarioId?: ChangeScenarioId;
   domainId?: FinanceDomainId;
+}
+
+function parseProvider(raw: unknown): AiProviderId | undefined {
+  if (raw === "gemini" || raw === "sarashina" || raw === "openai-compatible") {
+    return raw;
+  }
+  return undefined;
 }
 
 async function isAuthorizedRequest(request: NextRequest): Promise<boolean> {
@@ -35,12 +47,25 @@ export async function GET(request: NextRequest) {
       { status: 401 },
     );
   }
-  const config = getAiRuntimeConfig();
+  const defaultCfg = getAiRuntimeConfig();
+  const geminiCfg = getAiRuntimeConfig("gemini");
+  const sarashinaCfg = getAiRuntimeConfig("sarashina");
+
   return NextResponse.json({
     ok: true,
-    provider: config.provider,
-    model: config.modelId,
-    configured: config.configured,
+    provider: defaultCfg.provider,
+    model: defaultCfg.modelId,
+    configured: defaultCfg.configured,
+    providers: {
+      gemini: {
+        configured: geminiCfg.configured,
+        model: geminiCfg.modelId,
+      },
+      sarashina: {
+        configured: sarashinaCfg.configured,
+        model: sarashinaCfg.modelId,
+      },
+    },
   });
 }
 
@@ -52,7 +77,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const config = getAiRuntimeConfig();
+  let body: RequestPayload = {};
+  try {
+    body = (await request.json()) as RequestPayload;
+  } catch {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "リクエストJSONの解析に失敗しました。",
+      },
+      { status: 400 },
+    );
+  }
+
+  const config = getAiRuntimeConfig(parseProvider(body.provider));
   if (!config.configured) {
     return NextResponse.json(
       {
@@ -67,21 +105,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let body: RequestPayload = {};
-  try {
-    body = (await request.json()) as RequestPayload;
-  } catch {
-    return NextResponse.json(
-      {
-        ok: false,
-        provider: config.provider,
-        model: config.modelId,
-        error: "リクエストJSONの解析に失敗しました。",
-      },
-      { status: 400 },
-    );
-  }
-
   const action = body.action ?? "ping";
 
   if (action === "ping") {
@@ -90,7 +113,7 @@ export async function POST(request: NextRequest) {
       const reply = await generateAiText({
         config,
         prompt: "接続テストです。「OK」とだけ短く返答してください。",
-        maxCompletionTokens: 32,
+        maxCompletionTokens: 256,
       });
       return NextResponse.json({
         ok: true,
@@ -126,14 +149,15 @@ export async function POST(request: NextRequest) {
       const raw = await generateAiText({
         config,
         prompt: buildExtractEmailPrompt(emailText),
-        maxCompletionTokens: 700,
+        maxCompletionTokens: 4000,
       });
       const cleaned = raw
         .replace(/^```json\s*/i, "")
         .replace(/^```\s*/i, "")
         .replace(/\s*```$/i, "")
         .trim();
-      const parsed = JSON.parse(cleaned) as Record<string, unknown>;
+      const jsonText = cleaned.match(/\{[\s\S]*\}/)?.[0] ?? cleaned;
+      const parsed = JSON.parse(jsonText) as Record<string, unknown>;
       return NextResponse.json({
         ok: true,
         provider: config.provider,
@@ -167,7 +191,7 @@ export async function POST(request: NextRequest) {
       const summary = await generateAiText({
         config,
         prompt: buildChangeAnalysisPrompt(scenarioId),
-        maxCompletionTokens: 500,
+        maxCompletionTokens: 3000,
       });
       return NextResponse.json({
         ok: true,
@@ -202,7 +226,7 @@ export async function POST(request: NextRequest) {
       const advice = await generateAiText({
         config,
         prompt: buildFinanceAdvisorPrompt(domainId),
-        maxCompletionTokens: 450,
+        maxCompletionTokens: 3000,
       });
       return NextResponse.json({
         ok: true,

@@ -23,6 +23,13 @@ import {
 } from "@/components/ReferenceModal";
 import type { ActTabId } from "@/data/comparisonScenario";
 
+type EngineMode = "gemini" | "sarashina" | "mock";
+
+interface ProviderInfo {
+  configured: boolean;
+  model: string;
+}
+
 const ACT_TABS: Array<{
   id: ActTabId;
   badge: string;
@@ -63,14 +70,25 @@ const ACT_TABS: Array<{
 
 export function ComparisonDemoApp() {
   const [activeAct, setActiveAct] = useState<ActTabId>("act0");
-  const [useLiveAi, setUseLiveAi] = useState<boolean>(false);
-  const [activeModelLabel, setActiveModelLabel] = useState<string>(
-    "gemini-3.5-flash-lite",
-  );
-  const [aiConfigured, setAiConfigured] = useState<boolean>(false);
+  const [engineMode, setEngineMode] = useState<EngineMode>("mock");
+  const [providers, setProviders] = useState<{
+    gemini: ProviderInfo;
+    sarashina: ProviderInfo;
+  }>({
+    gemini: { configured: false, model: "gemini-3.5-flash-lite" },
+    sarashina: { configured: false, model: "sarashina3.2-mini-thinking" },
+  });
   const [aiStatus, setAiStatus] = useState<string>("待機中（モック）");
   const [pinging, setPinging] = useState<boolean>(false);
   const [modalTab, setModalTab] = useState<ReferenceModalTab | null>(null);
+
+  const useLiveAi = engineMode !== "mock";
+  const activeProvider: "gemini" | "sarashina" =
+    engineMode === "sarashina" ? "sarashina" : "gemini";
+  const activeModelLabel =
+    engineMode === "sarashina"
+      ? providers.sarashina.model
+      : providers.gemini.model;
 
   useEffect(() => {
     let cancelled = false;
@@ -80,26 +98,38 @@ export function ComparisonDemoApp() {
         (
           data: {
             ok?: boolean;
-            model?: string;
+            provider?: string;
             configured?: boolean;
+            providers?: {
+              gemini: ProviderInfo;
+              sarashina: ProviderInfo;
+            };
           } | null,
         ) => {
           if (cancelled || !data?.ok) return;
-          if (data.model) setActiveModelLabel(data.model);
-          const configured = Boolean(data.configured);
-          setAiConfigured(configured);
-          if (configured) {
-            setUseLiveAi(true);
-            setAiStatus("待機中（実AI利用可）");
+          if (data.providers) {
+            setProviders(data.providers);
+          }
+          const gOk = Boolean(data.providers?.gemini?.configured);
+          const sOk = Boolean(data.providers?.sarashina?.configured);
+          if (data.provider === "sarashina" && sOk) {
+            setEngineMode("sarashina");
+            setAiStatus(`待機中 (Sarashina 実AI利用可)`);
+          } else if (gOk) {
+            setEngineMode("gemini");
+            setAiStatus(`待機中 (Gemini 実AI利用可)`);
+          } else if (sOk) {
+            setEngineMode("sarashina");
+            setAiStatus(`待機中 (Sarashina 実AI利用可)`);
           } else {
-            setUseLiveAi(false);
+            setEngineMode("mock");
             setAiStatus("待機中（APIキー未設定のためモック）");
           }
         },
       )
       .catch(() => {
         if (!cancelled) {
-          setUseLiveAi(false);
+          setEngineMode("mock");
           setAiStatus("待機中（ローカルモック）");
         }
       });
@@ -108,14 +138,32 @@ export function ComparisonDemoApp() {
     };
   }, []);
 
+  const handleSelectEngine = (mode: EngineMode) => {
+    setEngineMode(mode);
+    if (mode === "mock") {
+      setAiStatus("待機中（ローカルモック）");
+      return;
+    }
+    const info = mode === "gemini" ? providers.gemini : providers.sarashina;
+    if (!info.configured) {
+      setAiStatus(`${mode === "gemini" ? "Gemini" : "Sarashina"} APIキー未設定`);
+    } else {
+      setAiStatus(`待機中 (${info.model})`);
+    }
+  };
+
   const handlePing = async () => {
+    if (engineMode === "mock") {
+      setAiStatus("モックモード中（Gemini または Sarashina を選択してください）");
+      return;
+    }
     setPinging(true);
     setAiStatus("外部AI 通信中...");
     try {
       const res = await fetch("/api/comparison-demo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "ping" }),
+        body: JSON.stringify({ action: "ping", provider: activeProvider }),
       });
       const data = (await res.json()) as {
         ok?: boolean;
@@ -126,11 +174,8 @@ export function ComparisonDemoApp() {
       if (!res.ok || !data.ok) {
         setAiStatus(data.error ?? "接続エラー");
       } else {
-        setAiConfigured(true);
-        setUseLiveAi(true);
-        if (data.model) setActiveModelLabel(data.model);
         setAiStatus(
-          `外部AI 接続済み (${data.model ?? activeModelLabel} · ${data.latencyMs ?? 0}ms)`,
+          `接続済み (${data.model ?? activeModelLabel} · ${data.latencyMs ?? 0}ms)`,
         );
       }
     } catch {
@@ -162,33 +207,43 @@ export function ComparisonDemoApp() {
                 </div>
               </div>
 
-              {/* 外部AI ⇄ モック切替バー */}
-              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-[#0b1322] px-2.5 py-1.5">
+              {/* 外部AI（Gemini / Sarashina）⇄ モック切替バー */}
+              <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-[#0b1322] px-2 py-1.5">
                 <button
                   type="button"
-                  onClick={() => {
-                    if (!useLiveAi && !aiConfigured) {
-                      setAiStatus("APIキー未設定（モック推奨）");
-                    }
-                    setUseLiveAi((prev) => !prev);
-                  }}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-extrabold transition cursor-pointer ${
-                    useLiveAi
+                  onClick={() => handleSelectEngine("gemini")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold transition cursor-pointer ${
+                    engineMode === "gemini"
                       ? "bg-cyan-500 text-slate-950"
-                      : "bg-slate-800 text-slate-200 hover:bg-slate-700"
+                      : "bg-slate-800/70 text-slate-300 hover:bg-slate-700"
                   }`}
                 >
-                  {useLiveAi ? (
-                    <>
-                      <Wifi className="h-3.5 w-3.5" />
-                      外部AI接続 ({activeModelLabel})
-                    </>
-                  ) : (
-                    <>
-                      <WifiOff className="h-3.5 w-3.5" />
-                      ダミー（ローカルモック）
-                    </>
-                  )}
+                  <Wifi className="h-3 w-3" />
+                  Gemini ({providers.gemini.model})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectEngine("sarashina")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold transition cursor-pointer ${
+                    engineMode === "sarashina"
+                      ? "bg-emerald-400 text-slate-950"
+                      : "bg-slate-800/70 text-slate-300 hover:bg-slate-700"
+                  }`}
+                >
+                  <Wifi className="h-3 w-3" />
+                  Sarashina ({providers.sarashina.model})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSelectEngine("mock")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-extrabold transition cursor-pointer ${
+                    engineMode === "mock"
+                      ? "bg-slate-200 text-slate-950"
+                      : "bg-slate-800/70 text-slate-300 hover:bg-slate-700"
+                  }`}
+                >
+                  <WifiOff className="h-3 w-3" />
+                  モック
                 </button>
 
                 <button
@@ -293,6 +348,7 @@ export function ComparisonDemoApp() {
         {activeAct === "act1" && (
           <Act1StructureLab
             useLiveAi={useLiveAi}
+            activeProvider={activeProvider}
             activeModelLabel={activeModelLabel}
             onAiStatusChange={setAiStatus}
             onOpenReportTab={setModalTab}
@@ -301,6 +357,7 @@ export function ComparisonDemoApp() {
         {activeAct === "act2" && (
           <Act2ChangeSimulator
             useLiveAi={useLiveAi}
+            activeProvider={activeProvider}
             activeModelLabel={activeModelLabel}
             onAiStatusChange={setAiStatus}
             onOpenReportMap={() => setModalTab("map")}
@@ -309,6 +366,7 @@ export function ComparisonDemoApp() {
         {activeAct === "act3" && (
           <Act3FinanceLab
             useLiveAi={useLiveAi}
+            activeProvider={activeProvider}
             activeModelLabel={activeModelLabel}
             onAiStatusChange={setAiStatus}
             onOpenReportMap={() => setModalTab("map")}

@@ -5,7 +5,7 @@ export const DEFAULT_AI_MODEL_ID = "gemini-3.5-flash-lite";
 export type AiProviderId = "gemini" | "sarashina" | "openai-compatible";
 
 export const SARASHINA_DEFAULT_BASE_URL = "https://api.sarashina.ai/v1";
-export const SARASHINA_DEFAULT_MODEL_ID = "sarashina3-mini";
+export const SARASHINA_DEFAULT_MODEL_ID = "sarashina3.2-mini-thinking";
 
 export interface AiRuntimeConfig {
   provider: AiProviderId;
@@ -31,17 +31,25 @@ function normalizeBaseUrl(raw: string | undefined): string | null {
   return trimmed.replace(/\/+$/, "");
 }
 
-export function getAiRuntimeConfig(): AiRuntimeConfig {
-  const provider = normalizeProvider(process.env.AI_PROVIDER);
+export function getAiRuntimeConfig(
+  overrideProvider?: AiProviderId,
+): AiRuntimeConfig {
+  const envProvider = normalizeProvider(process.env.AI_PROVIDER);
+  const provider = overrideProvider ?? envProvider;
+  const isOverridden =
+    Boolean(overrideProvider) && overrideProvider !== envProvider;
 
   if (provider === "sarashina") {
     const modelId =
-      process.env.AI_MODEL_ID?.trim() || SARASHINA_DEFAULT_MODEL_ID;
+      (!isOverridden ? process.env.AI_MODEL_ID?.trim() : undefined) ||
+      process.env.SARASHINA_MODEL_ID?.trim() ||
+      SARASHINA_DEFAULT_MODEL_ID;
     const baseUrl =
-      normalizeBaseUrl(process.env.AI_BASE_URL) || SARASHINA_DEFAULT_BASE_URL;
+      (!isOverridden ? normalizeBaseUrl(process.env.AI_BASE_URL) : null) ||
+      SARASHINA_DEFAULT_BASE_URL;
     const apiKey =
       process.env.SARASHINA_API_KEY?.trim() ||
-      process.env.AI_API_KEY?.trim() ||
+      (!isOverridden ? process.env.AI_API_KEY?.trim() : undefined) ||
       null;
     const configured = Boolean(apiKey);
     return {
@@ -85,7 +93,7 @@ export function getAiRuntimeConfig(): AiRuntimeConfig {
   }
 
   const modelId =
-    process.env.AI_MODEL_ID?.trim() ||
+    (!isOverridden ? process.env.AI_MODEL_ID?.trim() : undefined) ||
     process.env.GEMINI_MODEL_ID?.trim() ||
     DEFAULT_AI_MODEL_ID;
   const apiKey = process.env.GEMINI_API_KEY?.trim() || null;

@@ -21,6 +21,7 @@ import type { ReferenceModalTab } from "@/components/ReferenceModal";
 
 interface Act1StructureLabProps {
   useLiveAi: boolean;
+  activeProvider?: "gemini" | "sarashina";
   activeModelLabel: string;
   onAiStatusChange?: (status: string) => void;
   onOpenReportTab?: (tab: ReferenceModalTab) => void;
@@ -28,6 +29,7 @@ interface Act1StructureLabProps {
 
 export function Act1StructureLab({
   useLiveAi,
+  activeProvider = "gemini",
   activeModelLabel,
   onAiStatusChange,
   onOpenReportTab,
@@ -54,7 +56,11 @@ export function Act1StructureLab({
       const res = await fetch("/api/comparison-demo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "extract_email", emailText }),
+        body: JSON.stringify({
+          action: "extract_email",
+          provider: activeProvider,
+          emailText,
+        }),
       });
       const data = (await res.json()) as {
         ok?: boolean;

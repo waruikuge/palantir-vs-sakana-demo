@@ -1,16 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
   Cpu,
+  Info,
   Play,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
   UserCheck,
+  X,
 } from "lucide-react";
 import {
   ACT0_MODEL_PROFILES,
@@ -28,12 +30,27 @@ export function Act0IntroSection({
   const [nakedRan, setNakedRan] = useState(false);
   const [harnessRan, setHarnessRan] = useState(false);
   const [approved, setApproved] = useState(false);
+  const [commercialModalOpen, setCommercialModalOpen] = useState(false);
+  const commercialDialogRef = useRef<HTMLDialogElement>(null);
 
   const profile = ACT0_MODEL_PROFILES[selectedModel];
+
+  useEffect(() => {
+    if (commercialModalOpen) {
+      if (commercialDialogRef.current && !commercialDialogRef.current.open) {
+        commercialDialogRef.current.showModal();
+      }
+    } else if (commercialDialogRef.current?.open) {
+      commercialDialogRef.current.close();
+    }
+  }, [commercialModalOpen]);
 
   const handleModelChange = (model: LlmModelChoice) => {
     setSelectedModel(model);
     setApproved(false);
+    if (model === "commercial-llm") {
+      setCommercialModalOpen(true);
+    }
   };
 
   return (
@@ -88,7 +105,7 @@ export function Act0IntroSection({
             })}
           </div>
           <p className="text-xs text-slate-400">
-            ※ Act 0 のモデル切替は、LLMを切り替えてもハーネス層の統制が維持される仕組みを説明する決定論シミュレーションです（外部AIとの実通信はヘッダーの「接続テスト」および Act 1〜3 で行います）。
+            ※ Act 0 のモデル切替は、LLMを切り替えてもハーネス層の統制が維持される仕組みを説明する決定論シミュレーションです（Gemini / Sarashina 3.2 の実AI通信はヘッダーのエンジン切替と Act 1〜3 でお試しいただけます）。
           </p>
         </div>
       </div>
@@ -372,6 +389,62 @@ export function Act0IntroSection({
           </div>
         </div>
       </div>
+      {/* 他社商用LLM モック案内モーダル */}
+      <dialog
+        ref={commercialDialogRef}
+        onClose={() => setCommercialModalOpen(false)}
+        onClick={(e) => {
+          if (e.target === commercialDialogRef.current) {
+            setCommercialModalOpen(false);
+          }
+        }}
+        className="m-auto w-[min(92vw,540px)] rounded-2xl border border-slate-700 bg-[#0b1322] text-slate-100 p-0 shadow-2xl shadow-black/80"
+      >
+        <div className="p-5 sm:p-6 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-400/40 bg-amber-500/15 text-amber-300">
+                <Info className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-xs font-extrabold text-amber-300">
+                  モック動作のご案内
+                </div>
+                <h3 className="text-base sm:text-lg font-extrabold text-white">
+                  「他社商用LLM」は現在モックです
+                </h3>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCommercialModalOpen(false)}
+              aria-label="閉じる"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 hover:text-white cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-[#060b14] p-4 space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <p>
+              本デモでは現在、<strong className="text-cyan-300">Google Gemini（gemini-3.5-flash-lite）</strong>と<strong className="text-emerald-300">国産LLM Sarashina（sarashina3.2-mini-thinking）</strong>の2つを実AI接続として実装しています。
+            </p>
+            <p>
+              GPT・Claude 等の他社商用LLMについても、各社の APIキーとエンドポイント（<code className="text-cyan-200">AI_BASE_URL</code> / <code className="text-cyan-200">AI_API_KEY</code> / <code className="text-cyan-200">AI_MODEL_ID</code>）を取得・設定すれば、同じハーネス基盤のまま実AI連携へ実装・切替できますが、<strong>このボタンは現在ローカルモック（解説用シミュレーション）として動作しています。</strong>
+            </p>
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => setCommercialModalOpen(false)}
+              className="rounded-xl bg-cyan-500 hover:bg-cyan-400 px-4 py-2 text-xs sm:text-sm font-extrabold text-slate-950 transition cursor-pointer"
+            >
+              理解しました
+            </button>
+          </div>
+        </div>
+      </dialog>
     </section>
   );
 }

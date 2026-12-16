@@ -22,6 +22,7 @@ import {
 
 interface Act2ChangeSimulatorProps {
   useLiveAi: boolean;
+  activeProvider?: "gemini" | "sarashina";
   activeModelLabel: string;
   onAiStatusChange?: (status: string) => void;
   onOpenReportMap?: () => void;
@@ -29,6 +30,7 @@ interface Act2ChangeSimulatorProps {
 
 export function Act2ChangeSimulator({
   useLiveAi,
+  activeProvider = "gemini",
   activeModelLabel,
   onAiStatusChange,
   onOpenReportMap,
@@ -82,7 +84,11 @@ export function Act2ChangeSimulator({
       const res = await fetch("/api/comparison-demo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "analyze_change", scenarioId }),
+        body: JSON.stringify({
+          action: "analyze_change",
+          provider: activeProvider,
+          scenarioId,
+        }),
       });
       const data = (await res.json()) as {
         ok?: boolean;

@@ -34,8 +34,8 @@ const PRESETS = {
   },
   sarashina: {
     label: "Sarashina（国産LLM・SB Intuitions / OpenAI互換）",
-    defaultModel: "sarashina3-mini",
-    suggestedModels: ["sarashina3-mini", "sarashina3-nano", "sarashina3.2-mini-thinking"],
+    defaultModel: "sarashina3.2-mini-thinking",
+    suggestedModels: ["sarashina3.2-mini-thinking", "sarashina3-nano", "sarashina3.2v-nano-thinking"],
     defaultBaseUrl: "https://api.sarashina.ai/v1",
     apiKeyEnvName: "SARASHINA_API_KEY",
   },

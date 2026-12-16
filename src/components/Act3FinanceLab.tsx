@@ -17,6 +17,7 @@ import {
 
 interface Act3FinanceLabProps {
   useLiveAi: boolean;
+  activeProvider?: "gemini" | "sarashina";
   activeModelLabel: string;
   onAiStatusChange?: (status: string) => void;
   onOpenReportMap?: () => void;
@@ -24,6 +25,7 @@ interface Act3FinanceLabProps {
 
 export function Act3FinanceLab({
   useLiveAi,
+  activeProvider = "gemini",
   activeModelLabel,
   onAiStatusChange,
   onOpenReportMap,
@@ -57,7 +59,11 @@ export function Act3FinanceLab({
       const res = await fetch("/api/comparison-demo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "finance_advisor", domainId }),
+        body: JSON.stringify({
+          action: "finance_advisor",
+          provider: activeProvider,
+          domainId,
+        }),
       });
       const data = (await res.json()) as {
         ok?: boolean;

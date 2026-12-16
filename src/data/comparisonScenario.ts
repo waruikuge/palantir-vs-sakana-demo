@@ -95,7 +95,7 @@ export const ACT0_MODEL_PROFILES: Record<LlmModelChoice, Act0ModelProfile> = {
   },
   "sarashina3-mini": {
     id: "sarashina3-mini",
-    label: "Sarashina3 Mini (国産LLM)",
+    label: "Sarashina 3.2 Mini Thinking (国産LLM)",
     providerLabel: "SB Intuitions (OpenAI互換)",
     nakedBehavior: {
       steps: [
@@ -126,14 +126,14 @@ export const ACT0_MODEL_PROFILES: Record<LlmModelChoice, Act0ModelProfile> = {
           layer: "ハーネス層",
           title: "1. 同一のオントロジー文脈・JSON Schemaを供給",
           status: "ok",
-          detail: "モデルを Sarashina3 Mini へ切り替えても、ハーネス側の入力仕様・制約は1行も不変。",
+          detail: "モデルを Sarashina 3.2 Mini Thinking へ切り替えても、ハーネス側の入力仕様・制約は1行も不変。",
           payload: "schema: { proposed_date, reason_quote, rule_check, api_payload }",
         },
         {
           layer: "AIモデル層",
           title: "2. 日本語商習慣・メール文脈の推論を実行",
           status: "ok",
-          detail: "Sarashina3 Mini が日本語メールから事実と理由を抽出し、指定JSONで返却。",
+          detail: "Sarashina 3.2 Mini Thinking が日本語メールから事実と理由を抽出し、指定JSONで返却。",
           payload: "reason_quote: '設備メンテナンスの影響により...9月25日へ変更'",
         },
         {
@@ -148,7 +148,7 @@ export const ACT0_MODEL_PROFILES: Record<LlmModelChoice, Act0ModelProfile> = {
           title: "4. 承認後に基幹更新＆モデル切替ログ保存",
           status: "ok",
           detail: "同じ承認フロー・同じ監査フォーマットで業務完遂。ガバナンスの再設計ゼロ。",
-          payload: "AuditLog: { model: 'sarashina3-mini', approver: '購買部長', status: 'committed' }",
+          payload: "AuditLog: { model: 'sarashina3.2-mini-thinking', approver: '購買部長', status: 'committed' }",
         },
       ],
       summary: "国産LLMへ切り替えても、ハーネス層が同一の業務統制と監査品質を維持する。",
