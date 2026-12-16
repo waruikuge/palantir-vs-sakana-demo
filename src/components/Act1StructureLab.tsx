@@ -17,16 +17,20 @@ import {
   type EmailExtractionResult,
 } from "@/data/comparisonScenario";
 
+import type { ReferenceModalTab } from "@/components/ReferenceModal";
+
 interface Act1StructureLabProps {
   useLiveAi: boolean;
   activeModelLabel: string;
   onAiStatusChange?: (status: string) => void;
+  onOpenReportTab?: (tab: ReferenceModalTab) => void;
 }
 
 export function Act1StructureLab({
   useLiveAi,
   activeModelLabel,
   onAiStatusChange,
+  onOpenReportTab,
 }: Act1StructureLabProps) {
   const [emailText, setEmailText] = useState(SAMPLE_SUPPLIER_EMAIL);
   const [extracted, setExtracted] = useState<EmailExtractionResult | null>(null);
@@ -85,10 +89,14 @@ export function Act1StructureLab({
       <div className="rounded-2xl border border-slate-800 bg-[#0b1322] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/40 bg-violet-500/10 px-3 py-0.5 text-xs font-extrabold text-violet-200 mb-2">
+            <button
+              type="button"
+              onClick={() => onOpenReportTab?.("map")}
+              className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/40 bg-violet-500/10 hover:bg-violet-500/20 px-3 py-0.5 text-xs font-extrabold text-violet-200 mb-2 transition cursor-pointer"
+            >
               <Quote className="h-3.5 w-3.5" />
-              第2.4章：非定型文書の処理方式（両社共通の鉄則）
-            </div>
+              レポート v5：第2.4章（非定型文書の処理方式）対応
+            </button>
             <h2 className="text-xl sm:text-2xl font-extrabold text-white">
               ステップ1：推測禁止・原文引用付き JSON 抽出
             </h2>
@@ -162,13 +170,19 @@ export function Act1StructureLab({
 
       {/* 下段：第3.3章 同一シナリオにおける定義構造の対比 */}
       <div className="rounded-2xl border border-slate-800 bg-[#0b1322] p-5 sm:p-6 space-y-5">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/10 px-3 py-0.5 text-xs font-extrabold text-cyan-200">
-            第3章：抽出した構造化データをどこに置き、どう動かすか
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => onOpenReportTab?.("table")}
+              className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/10 hover:bg-cyan-500/20 px-3 py-0.5 text-xs font-extrabold text-cyan-200 transition cursor-pointer"
+            >
+              レポート v5：第3章・第4章（総合比較表）対応 → 表を開く
+            </button>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+              ステップ2：Palantir（カプセル化） vs Sakana（YAML外出し）の構造対比
+            </h2>
           </div>
-          <h2 className="text-xl sm:text-2xl font-extrabold text-white">
-            ステップ2：Palantir（カプセル化） vs Sakana（YAML外出し）の構造対比
-          </h2>
         </div>
 
         {/* 3つの設計思想フォーカス切替 */}

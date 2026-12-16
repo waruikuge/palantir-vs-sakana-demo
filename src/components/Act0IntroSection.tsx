@@ -17,7 +17,11 @@ import {
   type LlmModelChoice,
 } from "@/data/comparisonScenario";
 
-export function Act0IntroSection() {
+export function Act0IntroSection({
+  onOpenReportMap,
+}: {
+  onOpenReportMap?: () => void;
+}) {
   const [selectedModel, setSelectedModel] = useState<LlmModelChoice>(
     "gemini-3.5-flash-lite",
   );
@@ -36,9 +40,16 @@ export function Act0IntroSection() {
     <section className="space-y-6 animate-reveal">
       {/* ヘッダー説明 */}
       <div className="rounded-2xl border border-slate-800 bg-[#0b1322] p-5 sm:p-6 space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/40 bg-cyan-500/10 px-3 py-1 text-xs font-extrabold text-cyan-200">
-          Act 0：両アーキテクチャに共通する最大の技術的本質
-        </div>
+        <button
+          type="button"
+          onClick={onOpenReportMap}
+          className="inline-flex items-center gap-2 rounded-full border border-cyan-400/40 bg-cyan-500/10 hover:bg-cyan-500/20 px-3 py-1 text-xs font-extrabold text-cyan-200 transition cursor-pointer"
+        >
+          <span>レポート v5：第1章・第2.1〜2.3章 対応</span>
+          <span className="rounded bg-cyan-400/20 px-1.5 py-0.5 text-[10px]">
+            章マップを見る
+          </span>
+        </button>
         <h2 className="text-xl sm:text-2xl font-extrabold text-white">
           ハーネス層（決定論的統制基盤）と AIモデル層の厳格な分離
         </h2>

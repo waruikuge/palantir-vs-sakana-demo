@@ -4,7 +4,13 @@ import { useState } from "react";
 import { CheckCircle2, Globe2, Layers, ListChecks } from "lucide-react";
 import { ADOPTION_7_STEPS } from "@/data/comparisonScenario";
 
-export function Act4SummarySection() {
+import type { ReferenceModalTab } from "@/components/ReferenceModal";
+
+export function Act4SummarySection({
+  onOpenReportTab,
+}: {
+  onOpenReportTab?: (tab: ReferenceModalTab) => void;
+}) {
   const [selectedStep, setSelectedStep] = useState<number>(4);
 
   const activeRow =
@@ -14,10 +20,14 @@ export function Act4SummarySection() {
     <section className="space-y-6 animate-reveal">
       {/* 総括カード */}
       <div className="rounded-2xl border border-slate-800 bg-[#0b1322] p-5 sm:p-6 space-y-4">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/10 px-3 py-0.5 text-xs font-extrabold text-cyan-200">
+        <button
+          type="button"
+          onClick={() => onOpenReportTab?.("map")}
+          className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/10 hover:bg-cyan-500/20 px-3 py-0.5 text-xs font-extrabold text-cyan-200 transition cursor-pointer"
+        >
           <Layers className="h-3.5 w-3.5" />
-          Act 4：総括と導入7ステップ比較
-        </div>
+          レポート v5：第6.3章・第7章（導入7ステップ）対応 → 章マップを見る
+        </button>
         <h2 className="text-xl sm:text-2xl font-extrabold text-white">
           結論：多層・分散アーキテクチャ（Federated / Domain-scoped Ontology）
         </h2>

@@ -24,12 +24,14 @@ interface Act2ChangeSimulatorProps {
   useLiveAi: boolean;
   activeModelLabel: string;
   onAiStatusChange?: (status: string) => void;
+  onOpenReportMap?: () => void;
 }
 
 export function Act2ChangeSimulator({
   useLiveAi,
   activeModelLabel,
   onAiStatusChange,
+  onOpenReportMap,
 }: Act2ChangeSimulatorProps) {
   const [scenarioId, setScenarioId] = useState<ChangeScenarioId>(
     "change_a_supply_chain",
@@ -125,10 +127,14 @@ export function Act2ChangeSimulator({
       <div className="rounded-2xl border border-slate-800 bg-[#0b1322] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/10 px-3 py-0.5 text-xs font-extrabold text-amber-200 mb-2">
+            <button
+              type="button"
+              onClick={onOpenReportMap}
+              className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-0.5 text-xs font-extrabold text-amber-200 mb-2 transition cursor-pointer"
+            >
               <Zap className="h-3.5 w-3.5" />
-              Act 2（メイン実験）：第5章「変化の種類」による優位性の逆転
-            </div>
+              レポート v5：第5章（変化の種類と優位性）対応 → 章マップを見る
+            </button>
             <h2 className="text-xl sm:text-2xl font-extrabold text-white">
               変化耐性シミュレーター：2つの変化で勝者が入れ替わる
             </h2>

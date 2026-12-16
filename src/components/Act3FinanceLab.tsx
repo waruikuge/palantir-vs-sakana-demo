@@ -19,12 +19,14 @@ interface Act3FinanceLabProps {
   useLiveAi: boolean;
   activeModelLabel: string;
   onAiStatusChange?: (status: string) => void;
+  onOpenReportMap?: () => void;
 }
 
 export function Act3FinanceLab({
   useLiveAi,
   activeModelLabel,
   onAiStatusChange,
+  onOpenReportMap,
 }: Act3FinanceLabProps) {
   const [domainId, setDomainId] = useState<FinanceDomainId>(
     "underwriting_sakana",
@@ -94,10 +96,14 @@ export function Act3FinanceLab({
   return (
     <section className="space-y-6 animate-reveal">
       <div className="rounded-2xl border border-slate-800 bg-[#0b1322] p-5 sm:p-6 space-y-4">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/10 px-3 py-0.5 text-xs font-extrabold text-emerald-200">
+        <button
+          type="button"
+          onClick={onOpenReportMap}
+          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-0.5 text-xs font-extrabold text-emerald-200 transition cursor-pointer"
+        >
           <Building2 className="h-3.5 w-3.5" />
-          Act 3：第6章 金融・生命保険領域における3層・分散アーキテクチャ
-        </div>
+          レポート v5：第6章（6.1〜6.3 金融・生保領域の適用分析）対応 → 章マップを見る
+        </button>
         <h2 className="text-xl sm:text-2xl font-extrabold text-white">
           適材適所ラボ：RDBMS（SoR）＋ Sakana型 ＋ Palantir型の分散配置
         </h2>

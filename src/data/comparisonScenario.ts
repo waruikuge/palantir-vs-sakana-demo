@@ -809,3 +809,150 @@ export function buildFinanceAdvisorPrompt(domainId: FinanceDomainId): string {
 【3軸特性】非定型文書比率: ${d.axes.unstructuredDocRatio}% / グラフ走査深さ: ${d.axes.graphTraversalDepth}% / 承認・説明責任: ${d.axes.auditExplainability}%
 【技術的根拠】${d.whyThisArch}`;
 }
+
+export interface ReportChapterLink {
+  chapter: string;
+  title: string;
+  targetAct: ActTabId;
+  targetActLabel: string;
+  summary: string;
+}
+
+export const REPORT_CHAPTER_MAP: ReportChapterLink[] = [
+  {
+    chapter: "第1章",
+    title: "エグゼクティブサマリー",
+    targetAct: "act0",
+    targetActLabel: "Act 0：導入（ハーネス分離）",
+    summary:
+      "共通のハーネス構造と、設計思想の3つの差異（データ配置・メソッド所在・LLM自律性と検証深度）の全体像。",
+  },
+  {
+    chapter: "第2章（2.1〜2.3）",
+    title: "共通技術原則・2層分離・制御モード",
+    targetAct: "act0",
+    targetActLabel: "Act 0：導入（ハーネス分離）",
+    summary:
+      "ハーネス層とAIモデル層の分離、データフロー、組み合わせ爆発回避とモードA（固定）/モードB（動的）の分岐。",
+  },
+  {
+    chapter: "第2.4章",
+    title: "非定型文書の処理方式",
+    targetAct: "act1",
+    targetActLabel: "Act 1：構造ラボ（納期遅延）",
+    summary:
+      "事前構造化と「抽出専用LLM（推測禁止・原文引用付きJSON）→ 決定論オントロジー」の2段階分離。",
+  },
+  {
+    chapter: "第3章（3.1〜3.3）",
+    title: "オブジェクト構造・関連・メソッドの具体的差異",
+    targetAct: "act1",
+    targetActLabel: "Act 1：構造ラボ（納期遅延）",
+    summary:
+      "納期遅延メールシナリオにおける Palantir（カプセル化）と Sakana（薄い参照層＋YAML外出し）の定義対比。",
+  },
+  {
+    chapter: "第4章",
+    title: "総合比較表（9項目）",
+    targetAct: "act1",
+    targetActLabel: "Act 1 / モーダル「第4章 総合比較表」",
+    summary:
+      "基本構造、データ配置、メソッド所在、UI構築、制御モード、検証方式、モデル独立性、導入コストの横断比較。",
+  },
+  {
+    chapter: "第5章",
+    title: "変化の種類に応じた優位性と適用領域の評価",
+    targetAct: "act2",
+    targetActLabel: "Act 2：変化耐性（メイン）",
+    summary:
+      "物理状態・リソース変動（Palantir優位）と承認ルート・規定変更（Sakana優位）のステップ比較シミュレーション。",
+  },
+  {
+    chapter: "第6章（6.1〜6.3）",
+    title: "金融・生命保険領域での多層分散適用分析",
+    targetAct: "act3",
+    targetActLabel: "Act 3：金融・生保 適材適所",
+    summary:
+      "RDBMS（保全）＋ Sakana型（引受/支払査定）＋ Palantir型（不正検知/ALM）の3層配置と国内外の最新動向。",
+  },
+  {
+    chapter: "第7章",
+    title: "導入作業における両者の違い（7ステップ）",
+    targetAct: "act4",
+    targetActLabel: "Act 4：まとめ＆導入7ステップ",
+    summary:
+      "Step 1（対象選定）〜 Step 7（UI構築・運用改修）までの具体作業と初期・運用コスト構造の対比。",
+  },
+];
+
+export interface Chapter4ComparisonRow {
+  item: string;
+  palantir: string;
+  sakana: string;
+}
+
+export const CHAPTER4_COMPREHENSIVE_TABLE: Chapter4ComparisonRow[] = [
+  {
+    item: "アーキテクチャの基本構造",
+    palantir:
+      "AIモデルから独立した統制基盤の上で、データ・関連・業務ルール・操作（Action）をオブジェクトというカプセル内に統合するモデル",
+    sakana:
+      "AIモデルから独立した統制基盤の上で、既存資産の上に薄い意味参照レイヤーを置き、手順・承認・外部実行をYAMLへ分離するモデル",
+  },
+  {
+    item: "データの扱いと配置",
+    palantir:
+      "既存基幹システムからデータを収集・正規化し、基盤上の統合オブジェクト（デジタルツイン）へ集約して保持する",
+    sakana:
+      "既存DBを正本（SoR）としてそのままにし、用語統一や構造化済み規定を置く薄い参照レイヤーを設けて外部から参照・連携する",
+  },
+  {
+    item: "メソッド（操作）の所在",
+    palantir:
+      "オブジェクト内部に Action Type として定義し、実行権限・前提条件・複数オブジェクトへの連鎖更新を内包させる",
+    sakana:
+      "オブジェクト側には操作を持たせず、外部のYAMLファイルに「参照 → AI判断 → 人の承認 → 外部API実行」の手続きとして記述する",
+  },
+  {
+    item: "導入・設計の単位とUI構築",
+    palantir:
+      "業務領域やポートフォリオ単位でのオブジェクト・グラフモデル構築と、基盤上のツール（Workshop等）を用いた専用UIの一体開発",
+    sakana:
+      "意思決定プロセス単位（1業務＝1 YAML定義）での切り出しとGit管理。UIは持たないため既存通知連携または画面の新規開発で対応",
+  },
+  {
+    item: "制御モードの主戦場と手順制御",
+    palantir:
+      "動的プランニング（モードB）が主戦場：許可された単機能Actionと制約モデルの枠内でLLMに手順を自律探索させる",
+    sakana:
+      "固定シーケンス（モードA）が主戦場：YAMLで手順・使用ツール・人の承認工程を明示的に固定し、LLMを値生成に限定する",
+  },
+  {
+    item: "実行前の検証方式",
+    palantir:
+      "オントロジー上の制約モデルを用いた仮想実行（ブランチ作成によるWhat-ifシミュレーション）と前提条件チェック",
+    sakana:
+      "出力スキーマの型検証、規定の閾値チェック等の静的検証と、人の承認工程による確認",
+  },
+  {
+    item: "組み合わせ爆発への対処",
+    palantir:
+      "単機能Actionの仕様・不変条件・承認条件のみを事前定義し、オントロジー制約内でLLMに組み合わせを探索させる",
+    sakana:
+      "単機能関数と承認・更新権限のみを事前定義し、個別の判断基準となる規定・制約データ（知識）はオントロジー側へ分離し動的参照",
+  },
+  {
+    item: "AIモデルとの関係（ハーネス独立性）",
+    palantir:
+      "モデル非依存の統制基盤。外部の商用LLM（GPT、Claude、Gemini等）を用途別に切り替え・併用できる設計",
+    sakana:
+      "モデル非依存の統制基盤。外部LLMも接続可能としつつ、複数モデルの協調や組織固有知識への適応など自社モデル技術との連携設計も備える",
+  },
+  {
+    item: "導入コストの構造",
+    palantir:
+      "既存基幹の改修は抑えつつも、データ統合パイプライン整備、グラフ・オブジェクト設計、専用UI構築による初期基盤構築コストが高い",
+    sakana:
+      "全社統合モデルを作らず単一業務のYAML定義から小さく始められる。ただし専用画面が必要な場合はフロント画面の開発コストが別途発生",
+  },
+];
